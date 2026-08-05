@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gap期26天五线并进计划 · 8/6 → 8/31</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#0d1117; --card:#161c26; --card2:#1c2432; --border:#2a3444;
+    --text:#e6e9ef; --muted:#8b96a8;
+    --cat:#f0883e; --decl:#2dd4bf; --health:#f4709e; --gym:#4ade80; --job:#a78bfa;
+  }
+  body{ background:var(--bg); color:var(--text); font-family:"PingFang SC","Microsoft YaHei",sans-serif; padding:24px; max-width:1280px; margin:0 auto; }
+  h1{ font-size:26px; margin-bottom:6px; }
+  h2{ font-size:19px; margin:34px 0 14px; padding-left:10px; border-left:4px solid var(--job); }
+  .sub{ color:var(--muted); font-size:14px; }
+  .header-card{ background:linear-gradient(135deg,#1a2233,#141a26); border:1px solid var(--border); border-radius:14px; padding:22px 26px; margin-bottom:10px; }
+  .countdown{ display:flex; gap:18px; align-items:baseline; margin-top:14px; flex-wrap:wrap; }
+  .countdown .num{ font-size:44px; font-weight:700; color:var(--cat); }
+  .legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  .legend span{ font-size:13px; display:flex; align-items:center; gap:6px; color:var(--muted); }
+  .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  /* progress bars */
+  .tracks{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:18px; }
+  .track{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .track .tname{ font-size:13px; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .bar{ height:8px; background:#0a0e14; border-radius:4px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0%; border-radius:4px; transition:width .4s; }
+  /* calendar */
+  .cal{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+  .cal .wd{ text-align:center; color:var(--muted); font-size:13px; padding:6px 0; }
+  .cell{ background:var(--card); border:1px solid var(--border); border-radius:10px; min-height:118px; padding:8px; cursor:pointer; transition:transform .12s, border-color .12s; position:relative; }
+  .cell:hover{ transform:translateY(-2px); border-color:#3d4a60; }
+  .cell.empty{ background:transparent; border:none; cursor:default; }
+  .cell.today{ border-color:var(--job); box-shadow:0 0 0 1px var(--job); }
+  .cell.move-day{ border-color:var(--cat); box-shadow:0 0 0 1px var(--cat); }
+  .cell .dnum{ font-size:15px; font-weight:600; margin-bottom:6px; }
+  .cell .dnum .w{ font-size:11px; color:var(--muted); font-weight:400; margin-left:4px; }
+  .cell .done-flag{ position:absolute; top:6px; right:8px; font-size:12px; color:var(--gym); }
+  .tag{ font-size:11px; line-height:1.35; border-radius:5px; padding:2px 6px; margin-bottom:3px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0d1117; font-weight:500; }
+  .tag.cat{ background:var(--cat);} .tag.decl{ background:var(--decl);} .tag.health{ background:var(--health);}
+  .tag.gym{ background:var(--gym);} .tag.job{ background:var(--job);}
+  /* tables */
+  table{ width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; font-size:14px; }
+  th,td{ padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+  th{ background:var(--card2); color:var(--muted); font-weight:500; font-size:13px; }
+  tr:last-child td{ border-bottom:none; }
+  /* checklist */
+  .check-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+  .check-card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .check-card h3{ font-size:15px; margin-bottom:10px; }
+  .check-item{ display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed #232c3c; font-size:14px; cursor:pointer; }
+  .check-item:last-child{ border-bottom:none; }
+  .check-item input{ margin-top:3px; accent-color:var(--gym); width:15px; height:15px; cursor:pointer; }
+  .check-item.done label{ color:var(--muted); text-decoration:line-through; }
+  .key-date{ color:var(--health); font-weight:600; }
+  .badge{ display:inline-block; font-size:11px; padding:1px 8px; border-radius:10px; background:#2a3444; color:var(--muted); margin-left:6px; }
+  /* modal */
+  .modal-mask{ position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+  .modal-mask.show{ display:flex; }
+  .modal{ background:var(--card2); border:1px solid var(--border); border-radius:14px; width:min(560px,92vw); max-height:84vh; overflow:auto; padding:22px 24px; }
+  .modal h3{ font-size:18px; margin-bottom:4px; }
+  .modal .close{ float:right; cursor:pointer; color:var(--muted); font-size:20px; line-height:1; }
+  .mtrack{ margin-top:14px; }
+  .mtrack .mt-head{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; margin-bottom:6px; }
+  .mtrack p{ font-size:13px; color:#c4ccd9; line-height:1.7; margin-bottom:6px; }
+  .tip{ background:#14202e; border:1px solid #23405e; color:#7fb3e8; font-size:13px; border-radius:10px; padding:10px 14px; margin-top:14px; line-height:1.7; }
+  @media (max-width:760px){ .cell{ min-height:88px; } .tag{ font-size:10px; } body{ padding:12px; } }
+</style>
+</head>
+<body>
+
+<div class="header-card">
+  <h1>🚀 Gap期26天五线并进计划</h1>
+  <div class="sub">2026/8/6（周四）→ 8/31（周一·搬家离城日）｜ 方向：技术/研发/数据 ｜ 作息：夜猫子型 ｜ 每日有效 6–8h</div>
+  <div class="countdown">
+    <div><span class="num" id="cd-days">--</span><span class="sub"> 天后搬家</span></div>
+    <div class="sub" id="cd-tip"></div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--cat)"></i>猫空运/搬家</span>
+    <span><i class="dot" style="background:var(--decl)"></i>断舍离/转卖</span>
+    <span><i class="dot" style="background:var(--health)"></i>甲状腺/中医</span>
+    <span><i class="dot" style="background:var(--gym)"></i>健身·臀腰颈</span>
+    <span><i class="dot" style="background:var(--job)"></i>投递/AI学习</span>
+    <span class="sub">点击任意日期查看当日明细并打卡</span>
+  </div>
+  <div class="tracks" id="track-bars"></div>
+</div>
+
+<h2>📅 26天总日历</h2>
+<div class="cal" id="calendar"></div>
+
+<h2>⏰ 每日标准作息（夜猫子型）</h2>
+<table>
+  <tr><th>时段</th><th>内容</th><th>说明</th></tr>
+  <tr><td>09:30–10:00</td><td>起床 + 颈腰唤醒拉伸</td><td>收下巴×10、猫牛式、转体拉伸</td></tr>
+  <tr><td>10:00–12:00</td><td>轻任务块</td><td>投简历 / 跑医院 / 断舍离一区（按日历轮替）</td></tr>
+  <tr><td>12:00–14:00</td><td>午饭 + 午休</td><td>午休≤40分钟，避免越睡越困</td></tr>
+  <tr><td>14:00–18:00</td><td>重任务块：AI学习 + 项目实操</td><td>一天最核心的4小时，手机静音</td></tr>
+  <tr><td>18:00–19:30</td><td>晚饭 + 休息</td><td></td></tr>
+  <tr><td>19:30–21:00</td><td>健身房（一/三/五/日）或快走 + 闲鱼沟通发货</td><td>胸闷期不做高强度有氧，遵医嘱</td></tr>
+  <tr><td>21:00–23:00</td><td>面试准备 / 投递复盘 / 项目收尾</td><td>更新投递追踪表</td></tr>
+  <tr><td>23:00–23:20</td><td>睡前臀/腰/颈训练15分钟 + 当日打卡</td><td>雷打不动，是每日闭环</td></tr>
+</table>
+
+<h2>🏋️ 健身房训练计划（周一/三/五/日）</h2>
+<table>
+  <tr><th>部位</th><th>动作</th><th>组数×次数</th><th>要点</th></tr>
+  <tr><td>臀部</td><td>杠铃臀桥</td><td>4×12</td><td>顶峰收缩1秒，重量循序渐进</td></tr>
+  <tr><td>臀部</td><td>高脚杯深蹲</td><td>3×12</td><td>膝盖对齐脚尖，先轻重量找发力感</td></tr>
+  <tr><td>臀+后链</td><td>罗马尼亚硬拉</td><td>3×10</td><td>腰背挺直，感受臀腿后侧拉伸</td></tr>
+  <tr><td>腰/核心</td><td>鸟狗式</td><td>3×10/侧</td><td>慢速，骨盆不晃</td></tr>
+  <tr><td>腰/核心</td><td>平板支撑 / 死虫式</td><td>3×40秒 / 3×12</td><td>腰痛优先死虫式</td></tr>
+  <tr><td>颈部</td><td>弹力带颈部抗阻 + 收下巴</td><td>各3×12</td><td>轻阻力，改善头前伸</td></tr>
+  <tr><td colspan="4" class="sub">非健身日睡前居家版：臀桥3×15、猫牛式1分钟、婴儿式1分钟、颈部拉伸各30秒。⚠️ 胸闷未明确原因前，跑步改快走/慢跑过渡。</td></tr>
+</table>
+
+<h2>🤖 AI学习四周递进（技术/数据岗简历亮点）</h2>
+<table>
+  <tr><th>阶段</th><th>日期</th><th>内容</th><th>产出</th></tr>
+  <tr><td>W1 打基础</td><td>8/6–8/12</td><td>Python复盘；Cursor/Copilot AI编程流；提示词工程</td><td>用AI辅助写完3个Python小练习</td></tr>
+  <tr><td>W2 调模型</td><td>8/13–8/19</td><td>LLM API调用（DeepSeek/通义/OpenAI）；Embedding与RAG入门</td><td>跑通一个API调用demo + 向量检索demo</td></tr>
+  <tr><td>W3 做项目</td><td>8/20–8/26</td><td>实战项目：AI简历-JD匹配分析工具（或RAG知识库问答）</td><td>GitHub仓库 + 完整README + 可运行demo</td></tr>
+  <tr><td>W4 变亮点</td><td>8/27–8/31</td><td>项目打磨；写进简历「AI项目经历」；准备AI面试话术</td><td>简历新增AI亮点段落 + 2分钟项目讲解稿</td></tr>
+</table>
+
+<h2>✅ 关键清单（点击勾选，自动保存）</h2>
+<div class="check-grid">
+  <div class="check-card">
+    <h3>🐱 猫空运倒计时 <span class="badge">手续周期最长，最先办</span></h3>
+    <div id="cat-checklist"></div>
+  </div>
+  <div class="check-card">
+    <h3>📦 断舍离分区进度 <span class="badge">8/20前全部上架</span></h3>
+    <div id="decl-checklist"></div>
+  </div>
+  <div class="check-card">
+    <h3>🏥 就医 & 💼 求职里程碑</h3>
+    <div id="misc-checklist"></div>
+  </div>
+</div>
+
+<div class="tip">
+  💡 <b>防舒适区机制</b>：① 每天23:20在日历上打卡，五项全绿才睡；② 连续2天未完成同一条线，次日把该线任务放进14:00重任务块最前面；③ 每周日晚花20分钟复盘：投递回复率、闲置售出额、体重/体态、学习进度，差哪补哪。
+</div>
+
+<div class="modal-mask" id="mask">
+  <div class="modal">
+    <span class="close" id="close-btn">✕</span>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ---------- 数据 ----------
+const WD = ['日','一','二','三','四','五','六'];
+const GYM_DAYS = [0,1,3,5]; // 周日/一/三/五（健身房）
+function aiTopic(d){
+  if(d<=12) return 'W1：Python复盘 + Cursor/Copilot + 提示词';
+  if(d<=19) return 'W2：LLM API调用 + RAG入门';
+  if(d<=26) return 'W3：项目实战（简历匹配工具/RAG问答）';
+  return 'W4：项目打磨 + 写进简历 + 面试话术';
+}
+function declZone(d){
+  if(d<=8)  return '衣物区：分类→拍照→挂闲鱼';
+  if(d<=11) return '书籍区：多抓鱼/闲鱼/捐赠';
+  if(d<=14) return '数码区：估价挂闲鱼（先清数据）';
+  if(d<=17) return '厨具区：保留必需，其余转卖';
+  if(d<=20) return '杂物区：全部上架（最后期限8/20）';
+  if(d<=23) return '大件家具：闲鱼/同城自提';
+  if(d<=27) return '未售出：降价/送人/回收（8/27清零）';
+  return '打包：按房间装箱贴标签';
+}
+function catTask(d){
+  if(d<=8)  return '核对狂犬疫苗记录(需满21天)·咨询航司/托运公司·买航空箱';
+  if(d<=15) return '航空箱适应训练(每天喂食进出)·确定方案并订舱';
+  if(d<=27) return '持续航空箱适应·准备托运文件';
+  if(d===28) return '⚠️ 办《动物检疫合格证明》(有效期短，卡今天办)';
+  if(d<=30) return '打包收尾·确认托运细节·猫咪断食时间确认';
+  return '🛫 搬家日：猫托运执行';
+}
+function healthTask(d){
+  const map = {
+    7:'🏥 内分泌科复查：甲功五项 + 甲状腺B超（带既往报告）',
+    10:'🏥 取报告复诊 + 中医科首诊（胸闷调理）',
+    13:'🏥 中医调理（针灸/取药）',
+    17:'🏥 中医调理（针灸/取药）',
+    20:'🏥 中医调理 + 反馈胸闷变化',
+    24:'🏥 中医调理（针灸/取药）',
+    27:'🏥 中医调理 + 确认后续用药（搬家前）',
+    31:'🏥 整理病历/药方随身带走'
+  };
+  return map[d] || '遵医嘱服药 + 记录身体状态';
+}
+function gymTask(d, wd){
+  if(d===31) return '搬家日：仅睡前拉伸10分钟';
+  if(GYM_DAYS.includes(wd)) return '🏋️ 健身房日：臀桥/深蹲/硬拉 + 核心 + 颈部抗阻';
+  return '🏠 居家睡前15min：臀桥·猫牛式·婴儿式·颈拉';
+}
+function jobTask(d){
+  if(d===31) return '搬家日：保持手机畅通，回复HR消息';
+  return '投递10–15岗 + 更新追踪表 ｜ ' + aiTopic(d);
+}
+const days = [];
+for(let d=6; d<=31; d++){
+  const date = new Date(2026,7,d);
+  const wd = date.getDay();
+  days.push({ d, wd, cat:catTask(d), decl:declZone(d), health:healthTask(d), gym:gymTask(d,wd), job:jobTask(d) });
+}
+const TRACKS = [
+  {key:'cat',    name:'🐱 猫空运/搬家', color:'var(--cat)'},
+  {key:'decl',   name:'📦 断舍离/转卖', color:'var(--decl)'},
+  {key:'health', name:'🏥 甲状腺/中医', color:'var(--health)'},
+  {key:'gym',    name:'🏋️ 健身·臀腰颈', color:'var(--gym)'},
+  {key:'job',    name:'💼 投递/AI学习', color:'var(--job)'}
+];
+// ---------- localStorage ----------
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('gap26_'+k))||{} }catch(e){ return {} } },
+  set(k,v){ localStorage.setItem('gap26_'+k, JSON.stringify(v)); }
+};
+let dayChecks = store.get('day');   // {"8-6": {cat:true,...}}
+let itemChecks = store.get('item'); // {itemId:true}
+
+// ---------- 倒计时 ----------
+const today = new Date(); today.setHours(0,0,0,0);
+const moveDay = new Date(2026,7,31);
+const diff = Math.round((moveDay-today)/86400000);
+document.getElementById('cd-days').textContent = diff>=0 ? diff : 0;
+document.getElementById('cd-tip').textContent =
+  diff>0 ? '（今天是 ' + (today.getMonth()+1) + '/' + today.getDate() + '）' :
+  diff===0 ? '今天就是搬家日，祝顺利！🛫' : '搬家日已过，复盘一下这26天吧';
+
+// ---------- 日历 ----------
+const cal = document.getElementById('calendar');
+WD.map((w,i)=> i===0||i===6 ? '周'+w : '周'+w).forEach(w=>{
+  const el=document.createElement('div'); el.className='wd'; el.textContent=w; cal.appendChild(el);
+});
+// 8/6 是周四 → 前面空3格（周一~周三）
+for(let i=0;i<3;i++){ const el=document.createElement('div'); el.className='cell empty'; cal.appendChild(el); }
+days.forEach(day=>{
+  const cell = document.createElement('div');
+  cell.className = 'cell' + (day.d===31?' move-day':'');
+  const isToday = today.getFullYear()===2026 && today.getMonth()===7 && today.getDate()===day.d;
+  if(isToday) cell.classList.add('today');
+  const dc = dayChecks['8-'+day.d]||{};
+  const doneCount = TRACKS.filter(t=>dc[t.key]).length;
+  cell.innerHTML = '<div class="dnum">'+day.d+'<span class="w">周'+WD[day.wd]+'</span></div>' +
+    (doneCount===5?'<span class="done-flag">✔</span>':'') +
+    TRACKS.map(t=>'<span class="tag '+t.key+'">'+shortLabel(t.key,day)+'</span>').join('');
+  cell.onclick = ()=>openModal(day);
+  cal.appendChild(cell);
+});
+function shortLabel(key, day){
+  const full = day[key];
+  const s = full.replace(/^[^\s：:]*[：:]\s*/,'').replace(/^[🏥🏋️🏠🛫⚠️\s]+/,'');
+  return s.length>14 ? s.slice(0,14)+'…' : s;
+}
+
+// ---------- 弹窗 ----------
+const mask = document.getElementById('mask');
+document.getElementById('close-btn').onclick = ()=>mask.classList.remove('show');
+mask.onclick = e=>{ if(e.target===mask) mask.classList.remove('show'); };
+function openModal(day){
+  const dc = dayChecks['8-'+day.d]||{};
+  document.getElementById('modal-body').innerHTML =
+    '<h3>8月'+day.d+'日 · 周'+WD[day.wd]+'</h3><div class="sub">勾选完成项，自动保存</div>' +
+    TRACKS.map(t=>
+      '<div class="mtrack"><div class="mt-head"><i class="dot" style="background:'+t.color+'"></i>'+t.name+
+      '<label style="margin-left:auto;font-weight:400;font-size:13px;cursor:pointer"><input type="checkbox" data-k="'+t.key+'" '+(dc[t.key]?'checked':'')+' style="accent-color:#4ade80;margin-right:4px">完成</label></div>'+
+      '<p>'+day[t.key]+'</p></div>'
+    ).join('');
+  document.querySelectorAll('#modal-body input[type=checkbox]').forEach(cb=>{
+    cb.onchange = ()=>{
+      const id='8-'+day.d;
+      dayChecks[id]=dayChecks[id]||{};
+      dayChecks[id][cb.dataset.k]=cb.checked;
+      store.set('day',dayChecks);
+      renderBars();
+    };
+  });
+  mask.classList.add('show');
+}
+
+// ---------- 进度条 ----------
+function renderBars(){
+  const wrap = document.getElementById('track-bars');
+  wrap.innerHTML = TRACKS.map(t=>{
+    const total = days.length;
+    const done = days.filter(day=>(dayChecks['8-'+day.d]||{})[t.key]).length;
+    const pct = Math.round(done/total*100);
+    return '<div class="track"><div class="tname"><span>'+t.name+'</span><span style="color:'+t.color+'">'+pct+'%</span></div>'+
+      '<div class="bar"><i style="width:'+pct+'%;background:'+t.color+'"></i></div></div>';
+  }).join('');
+}
+renderBars();
+
+// ---------- 关键清单 ----------
+const CAT_ITEMS = [
+  ['8/6–8','核对狂犬疫苗记录：须满21天且在有效期内（不够立刻补打）', true],
+  ['8/6–8','咨询航空公司有氧舱 / 宠物托运公司，比价并留2个备选', false],
+  ['8/6–8','购买符合航司标准的航空箱', false],
+  ['8/9–15','航空箱适应训练：每天放零食/喂食，让猫主动进出', false],
+  ['8/9–15','确定托运方案并预订舱位（越早越好，旺季舱位紧张）', true],
+  ['8/28','⚠️ 办理《动物检疫合格证明》（有效期通常3–5天，卡这天办）', true],
+  ['8/29–30','确认托运当天流程、断食时间、目的地接猫安排', false],
+  ['8/31','🛫 猫托运执行', true]
+];
+const DECL_ITEMS = [
+  ['8/6–8','衣物区清空并上架', false],
+  ['8/9–11','书籍区清空（多抓鱼/闲鱼/捐赠）', false],
+  ['8/12–14','数码区上架（先备份清数据）', false],
+  ['8/15–17','厨具区处理完', false],
+  ['8/18–20','杂物区上架 — 8/20 全部上架最后期限', true],
+  ['8/21–23','大件家具挂闲鱼/同城自提', false],
+  ['8/24–27','未售出物品：降价/送人/回收 — 8/27 清零', true],
+  ['8/28–31','按房间装箱打包、贴标签', false]
+];
+const MISC_ITEMS = [
+  ['8/7','内分泌科复查：甲功五项 + 甲状腺B超', true],
+  ['8/10','取报告复诊 + 中医首诊（胸闷）', true],
+  ['持续','每周一/四上午中医调理，搬家前确认后续用药', false],
+  ['每天','投递10–15个岗位 + 更新追踪表', false],
+  ['8/19','跑通 LLM API demo + 向量检索 demo', false],
+  ['8/26','AI项目上线 GitHub（README + 可运行demo）', true],
+  ['8/28','简历加入AI项目亮点段落', false],
+  ['全程','有面试当天：学习任务减半，优先面试', false]
+];
+function renderChecklist(elId, items, prefix){
+  const wrap = document.getElementById(elId);
+  wrap.innerHTML = items.map((it,i)=>{
+    const id = prefix+i;
+    const done = !!itemChecks[id];
+    return '<div class="check-item'+(done?' done':'')+'">'+
+      '<input type="checkbox" id="'+id+'" '+(done?'checked':'')+'>'+
+      '<label for="'+id+'"><span class="'+(it[2]?'key-date':'')+'">['+it[0]+']</span> '+it[1]+'</label></div>';
+  }).join('');
+  items.forEach((it,i)=>{
+    const id=prefix+i;
+    document.getElementById(id).onchange = e=>{
+      itemChecks[id]=e.target.checked;
+      store.set('item',itemChecks);
+      e.target.closest('.check-item').classList.toggle('done', e.target.checked);
+    };
+  });
+}
+renderChecklist('cat-checklist', CAT_ITEMS, 'cat');
+renderChecklist('decl-checklist', DECL_ITEMS, 'decl');
+renderChecklist('misc-checklist', MISC_ITEMS, 'misc');
+</script>
+</body>
+</html>
